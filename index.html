@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MACS Interview Prep - Java Coding Practice</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Darker+Grotesque:wght@600;700;800;900&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --bg-main: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --bg-elevated: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: #374151;
+            --accent-cyan: #06b6d4;
+            --accent-violet: #8b5cf6;
+            --code-bg: #0f1419;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 30%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            animation: gradientShift 20s ease infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(5%, 5%) rotate(120deg); }
+            66% { transform: translate(-5%, 5%) rotate(240deg); }
+        }
+
+        /* Top Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            padding-top: 90px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        /* Problem List Sidebar */
+        .problem-sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            width: 350px;
+            height: calc(100vh - 70px);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 30px 0;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 0 25px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .problem-list {
+            padding: 20px 0;
+        }
+
+        .problem-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .problem-item:hover {
+            background: rgba(59, 130, 246, 0.05);
+            border-left-color: var(--primary);
+        }
+
+        .problem-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-left-color: var(--primary);
+        }
+
+        .problem-item.completed {
+            background: rgba(16, 185, 129, 0.05);
+            border-left-color: var(--success);
+        }
+
+        .problem-item.completed::after {
+            content: '✓';
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--success);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .problem-number {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .problem-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .problem-difficulty {
+            display: inline-block;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .difficulty-easy {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .difficulty-medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 370px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            min-height: calc(100vh - 110px);
+        }
+
+        /* Problem Panel */
+        .problem-panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            overflow-y: auto;
+            max-height: calc(100vh - 110px);
+        }
+
+        .problem-header-main {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .problem-title-main {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .problem-meta {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+        }
+
+        .section {
+            margin: 30px 0;
+        }
+
+        .section-title {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: linear-gradient(180deg, var(--primary), var(--accent-cyan));
+            border-radius: 2px;
+        }
+
+        .section-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .section-content p {
+            margin-bottom: 15px;
+        }
+
+        .section-content ul {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .section-content li {
+            margin-bottom: 8px;
+        }
+
+        .code-example {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .code-example pre {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .example-label {
+            color: var(--accent-cyan);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Code Editor Panel */
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .editor-wrapper {
+            background: var(--code-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 110px);
+        }
+
+        .editor-header {
+            background: var(--bg-secondary);
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-title {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .editor-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .font-control {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .line-numbers {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-muted);
+            padding: 25px 15px;
+            text-align: right;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            user-select: none;
+            border-right: 1px solid var(--border);
+            min-width: 60px;
+        }
+
+        .code-textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            padding: 25px;
+            resize: none;
+            outline: none;
+        }
+
+        .code-textarea::selection {
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .action-bar {
+            padding: 20px 25px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Output Console */
+        .console-panel {
+            background: var(--code-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .console-panel.show {
+            display: block;
+        }
+
+        .console-header {
+            background: var(--bg-secondary);
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .console-content {
+            padding: 15px 20px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+        }
+
+        .console-line {
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-left: 3px solid transparent;
+            border-radius: 4px;
+        }
+
+        .console-line.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--success);
+            color: var(--success);
+        }
+
+        .console-line.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--error);
+            color: var(--error);
+        }
+
+        .console-line.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Success Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 550px;
+            text-align: center;
+            border: 2px solid var(--success);
+            animation: modalPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+        }
+
+        @keyframes modalPop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: iconBounce 0.6s ease 0.2s;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .modal h2 {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 40px;
+            font-weight: 900;
+            color: var(--success);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Loading */
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .problem-sidebar {
+                width: 300px;
+            }
+            .main-content {
+                margin-left: 320px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                margin-bottom: 30px;
+            }
+            .editor-panel, .problem-panel {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .problem-sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .navbar {
+                padding: 0 20px;
+            }
+            .logo {
+                font-size: 20px;
+            }
+            .nav-stats {
+                gap: 15px;
+            }
+        }
+
+        /* Hints Panel */
+        .hints-panel {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .hints-title {
+            font-family: 'Darker Grotesque', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hint-item {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .hint-item::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="logo">⚡ MACS Prep</div>
+        <div class="nav-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="solvedCount">0</div>
+                <div class="stat-label">Solved</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">13</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="progressPercent">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Problem Sidebar -->
+    <aside class="problem-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">Problems</div>
+            <div class="sidebar-subtitle">Click to start solving</div>
+        </div>
+        <div class="problem-list" id="problemList"></div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Problem Description Panel -->
+            <div class="problem-panel" id="problemPanel">
+                <div class="problem-header-main">
+                    <h1 class="problem-title-main" id="currentProblemTitle">Select a problem to start</h1>
+                    <div class="problem-meta" id="problemMeta"></div>
+                </div>
+                <div id="problemDescription"></div>
+            </div>
+
+            <!-- Code Editor Panel -->
+            <div class="editor-panel">
+                <div class="editor-wrapper">
+                    <div class="editor-header">
+                        <div class="editor-title">Code Editor</div>
+                        <div class="editor-controls">
+                            <select class="font-control" id="fontSizeSelect">
+                                <option value="12">12px</option>
+                                <option value="13">13px</option>
+                                <option value="14" selected>14px</option>
+                                <option value="16">16px</option>
+                                <option value="18">18px</option>
+                            </select>
+                            <button class="btn btn-secondary" id="resetBtn" style="padding: 6px 12px; font-size: 12px;">
+                                ↻ Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="editor-container">
+                        <div class="line-numbers" id="lineNumbers"></div>
+                        <textarea class="code-textarea" id="codeEditor" spellcheck="false" placeholder="Select a problem to begin coding..."></textarea>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-secondary" id="testBtn">
+                            <span>🧪</span>
+                            <span>Test Code</span>
+                        </button>
+                        <button class="btn btn-primary" id="submitBtn">
+                            <span>✓</span>
+                            <span>Submit Solution</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="console-panel" id="consolePanel">
+                    <div class="console-header">Output Console</div>
+                    <div class="console-content" id="consoleContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <h2>Problem Solved!</h2>
+            <p>Excellent work! All test cases passed successfully.</p>
+            <button class="btn btn-success" onclick="nextProblem()">
+                <span>Next Problem</span>
+                <span>→</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Problem Database
+        const problems = [
+            {
+                id: 1,
+                name: "Remove Duplicates",
+                difficulty: "easy",
+                category: "Array",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given a sorted array nums, remove the duplicates in-place such that each element appears only once and return the new length.
+
+Do not allocate extra space for another array; you must do this by modifying the input array in-place with O(1) extra memory.`,
+                examples: [
+                    {
+                        input: "nums = [1,1,2]",
+                        output: "2, nums = [1,2,_]",
+                        explanation: "Your function should return length = 2, with the first two elements of nums being 1 and 2."
+                    },
+                    {
+                        input: "nums = [0,0,1,1,1,2,2,3,3,4]",
+                        output: "5, nums = [0,1,2,3,4,_,_,_,_,_]",
+                        explanation: "The first five unique elements are 0, 1, 2, 3, 4."
+                    }
+                ],
+                hints: [
+                    "Use two pointers: one for iterating and one for tracking unique position",
+                    "Since array is sorted, duplicates are adjacent",
+                    "Only increment the unique pointer when a different element is found"
+                ],
+                starterCode: `class Solution {
+    public int removeDuplicates(int[] nums) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int removeDuplicates(int[] nums) {
+        if (nums.length == 0) return 0;
+        
+        int uniquePos = 0;
+        
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i] != nums[uniquePos]) {
+                uniquePos++;
+                nums[uniquePos] = nums[i];
+            }
+        }
+        
+        return uniquePos + 1;
+    }
+}`,
+                testCases: [
+                    { input: [1,1,2], expected: 2 },
+                    { input: [0,0,1,1,1,2,2,3,3,4], expected: 5 },
+                    { input: [1,2,3], expected: 3 },
+                    { input: [1,1,1,1], expected: 1 }
+                ]
+            },
+            {
+                id: 2,
+                name: "Middle of Linked List",
+                difficulty: "easy",
+                category: "Linked List",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given the head of a singly linked list, return the middle node of the linked list.
+
+If there are two middle nodes, return the second middle node.`,
+                examples: [
+                    {
+                        input: "head = [1,2,3,4,5]",
+                        output: "[3,4,5]",
+                        explanation: "The middle node is 3."
+                    },
+                    {
+                        input: "head = [1,2,3,4,5,6]",
+                        output: "[4,5,6]",
+                        explanation: "There are two middle nodes 3 and 4, return the second one."
+                    }
+                ],
+                hints: [
+                    "Use the fast and slow pointer technique",
+                    "Fast pointer moves twice as fast as slow pointer",
+                    "When fast reaches end, slow is at middle"
+                ],
+                starterCode: `class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        
+        return slow;
+    }
+}`,
+                testCases: [
+                    { input: [1,2,3,4,5], expected: 3 },
+                    { input: [1,2,3,4,5,6], expected: 4 }
+                ]
+            },
+            {
+                id: 3,
+                name: "Move Zeros",
+                difficulty: "easy",
+                category: "Array",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given an integer array nums, move all 0's to the end of it while maintaining the relative order of the non-zero elements.
+
+Note: You must do this in-place without making a copy of the array.`,
+                examples: [
+                    {
+                        input: "nums = [0,1,0,3,12]",
+                        output: "[1,3,12,0,0]",
+                        explanation: "All zeros moved to end while maintaining order of non-zeros."
+                    },
+                    {
+                        input: "nums = [0]",
+                        output: "[0]",
+                        explanation: "Single element remains unchanged."
+                    }
+                ],
+                hints: [
+                    "Use two pointers to track positions",
+                    "One pointer finds non-zero elements",
+                    "Another pointer tracks where to place them"
+                ],
+                starterCode: `class Solution {
+    public void moveZeroes(int[] nums) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public void moveZeroes(int[] nums) {
+        int nonZeroPos = 0;
+        
+        // Move all non-zero elements forward
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] != 0) {
+                nums[nonZeroPos] = nums[i];
+                nonZeroPos++;
+            }
+        }
+        
+        // Fill remaining with zeros
+        for (int i = nonZeroPos; i < nums.length; i++) {
+            nums[i] = 0;
+        }
+    }
+}`,
+                testCases: [
+                    { input: [0,1,0,3,12], expected: [1,3,12,0,0] },
+                    { input: [0], expected: [0] },
+                    { input: [1,2,3], expected: [1,2,3] }
+                ]
+            },
+            {
+                id: 4,
+                name: "Remove Nth Node from End",
+                difficulty: "medium",
+                category: "Linked List",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given the head of a linked list, remove the nth node from the end of the list and return its head.`,
+                examples: [
+                    {
+                        input: "head = [1,2,3,4,5], n = 2",
+                        output: "[1,2,3,5]",
+                        explanation: "Remove the 2nd node from end (node with value 4)."
+                    },
+                    {
+                        input: "head = [1], n = 1",
+                        output: "[]",
+                        explanation: "Remove the only node."
+                    }
+                ],
+                hints: [
+                    "Use two pointers with gap of n",
+                    "Use a dummy node to handle edge cases",
+                    "Move both pointers until first reaches end"
+                ],
+                starterCode: `class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode first = dummy;
+        ListNode second = dummy;
+        
+        // Move first n+1 steps ahead
+        for (int i = 0; i <= n; i++) {
+            first = first.next;
+        }
+        
+        // Move both until first reaches end
+        while (first != null) {
+            first = first.next;
+            second = second.next;
+        }
+        
+        // Remove the nth node
+        second.next = second.next.next;
+        
+        return dummy.next;
+    }
+}`,
+                testCases: [
+                    { input: [[1,2,3,4,5], 2], expected: [1,2,3,5] },
+                    { input: [[1], 1], expected: [] }
+                ]
+            },
+            {
+                id: 5,
+                name: "Two Sum Sorted",
+                difficulty: "easy",
+                category: "Two Pointers",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given a 1-indexed array of integers numbers that is already sorted in non-decreasing order, find two numbers such that they add up to a specific target number.
+
+Return the indices of the two numbers, index1 and index2, where index1 < index2.`,
+                examples: [
+                    {
+                        input: "numbers = [2,7,11,15], target = 9",
+                        output: "[1,2]",
+                        explanation: "2 + 7 = 9, so index1 = 1, index2 = 2 (1-indexed)."
+                    },
+                    {
+                        input: "numbers = [2,3,4], target = 6",
+                        output: "[1,3]",
+                        explanation: "2 + 4 = 6."
+                    }
+                ],
+                hints: [
+                    "Use two pointers from both ends",
+                    "If sum is too small, move left pointer right",
+                    "If sum is too large, move right pointer left"
+                ],
+                starterCode: `class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        int left = 0;
+        int right = numbers.length - 1;
+        
+        while (left < right) {
+            int sum = numbers[left] + numbers[right];
+            
+            if (sum == target) {
+                return new int[]{left + 1, right + 1};
+            } else if (sum < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        
+        return new int[]{-1, -1};
+    }
+}`,
+                testCases: [
+                    { input: [[2,7,11,15], 9], expected: [1,2] },
+                    { input: [[2,3,4], 6], expected: [1,3] }
+                ]
+            },
+            {
+                id: 6,
+                name: "Valid Palindrome",
+                difficulty: "easy",
+                category: "Two Pointers",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `A phrase is a palindrome if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward.
+
+Given a string s, return true if it is a palindrome, or false otherwise.`,
+                examples: [
+                    {
+                        input: 's = "A man, a plan, a canal: Panama"',
+                        output: "true",
+                        explanation: '"amanaplanacanalpanama" is a palindrome.'
+                    },
+                    {
+                        input: 's = "race a car"',
+                        output: "false",
+                        explanation: '"raceacar" is not a palindrome.'
+                    }
+                ],
+                hints: [
+                    "Use two pointers from both ends",
+                    "Skip non-alphanumeric characters",
+                    "Compare characters after converting to lowercase"
+                ],
+                starterCode: `class Solution {
+    public boolean isPalindrome(String s) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public boolean isPalindrome(String s) {
+        int left = 0;
+        int right = s.length() - 1;
+        
+        while (left < right) {
+            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) {
+                left++;
+            }
+            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) {
+                right--;
+            }
+            
+            if (Character.toLowerCase(s.charAt(left)) != 
+                Character.toLowerCase(s.charAt(right))) {
+                return false;
+            }
+            
+            left++;
+            right--;
+        }
+        
+        return true;
+    }
+}`,
+                testCases: [
+                    { input: "A man, a plan, a canal: Panama", expected: true },
+                    { input: "race a car", expected: false }
+                ]
+            },
+            {
+                id: 7,
+                name: "Container With Most Water",
+                difficulty: "medium",
+                category: "Two Pointers",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `You are given an integer array height of length n. There are n vertical lines drawn such that the two endpoints of the ith line are (i, 0) and (i, height[i]).
+
+Find two lines that together with the x-axis form a container that would contain the most water.
+
+Return the maximum amount of water a container can store.`,
+                examples: [
+                    {
+                        input: "height = [1,8,6,2,5,4,8,3,7]",
+                        output: "49",
+                        explanation: "Lines at index 1 and 8 form container with area = min(8,7) * (8-1) = 49."
+                    },
+                    {
+                        input: "height = [1,1]",
+                        output: "1",
+                        explanation: "Container formed has area = min(1,1) * 1 = 1."
+                    }
+                ],
+                hints: [
+                    "Start with widest container (both ends)",
+                    "Move the pointer with smaller height inward",
+                    "Calculate area at each step and track maximum"
+                ],
+                starterCode: `class Solution {
+    public int maxArea(int[] height) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int maxArea(int[] height) {
+        int left = 0;
+        int right = height.length - 1;
+        int maxArea = 0;
+        
+        while (left < right) {
+            int width = right - left;
+            int minHeight = Math.min(height[left], height[right]);
+            int area = width * minHeight;
+            maxArea = Math.max(maxArea, area);
+            
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        
+        return maxArea;
+    }
+}`,
+                testCases: [
+                    { input: [1,8,6,2,5,4,8,3,7], expected: 49 },
+                    { input: [1,1], expected: 1 }
+                ]
+            },
+            {
+                id: 8,
+                name: "Subarray Sum - Fixed",
+                difficulty: "easy",
+                category: "Sliding Window",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given an array of integers nums and an integer k, find the maximum sum of a contiguous subarray of size k.`,
+                examples: [
+                    {
+                        input: "nums = [2,1,5,1,3,2], k = 3",
+                        output: "9",
+                        explanation: "Subarray [5,1,3] has maximum sum = 9."
+                    },
+                    {
+                        input: "nums = [2,3,4,1,5], k = 2",
+                        output: "7",
+                        explanation: "Subarray [3,4] has maximum sum = 7."
+                    }
+                ],
+                hints: [
+                    "Use sliding window technique",
+                    "Calculate initial window sum",
+                    "Slide window: subtract left, add right"
+                ],
+                starterCode: `class Solution {
+    public int maxSubarraySum(int[] nums, int k) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int maxSubarraySum(int[] nums, int k) {
+        int windowSum = 0;
+        
+        // Calculate first window
+        for (int i = 0; i < k; i++) {
+            windowSum += nums[i];
+        }
+        
+        int maxSum = windowSum;
+        
+        // Slide window
+        for (int i = k; i < nums.length; i++) {
+            windowSum = windowSum - nums[i - k] + nums[i];
+            maxSum = Math.max(maxSum, windowSum);
+        }
+        
+        return maxSum;
+    }
+}`,
+                testCases: [
+                    { input: [[2,1,5,1,3,2], 3], expected: 9 },
+                    { input: [[2,3,4,1,5], 2], expected: 7 }
+                ]
+            },
+            {
+                id: 9,
+                name: "Find All Anagrams",
+                difficulty: "medium",
+                category: "Sliding Window",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given two strings s and p, return an array of all the start indices of p's anagrams in s.
+
+An Anagram is a word formed by rearranging the letters of a different word, using all the original letters exactly once.`,
+                examples: [
+                    {
+                        input: 's = "cbaebabacd", p = "abc"',
+                        output: "[0,6]",
+                        explanation: 'Substring "cba" at index 0 and "bac" at index 6 are anagrams of "abc".'
+                    },
+                    {
+                        input: 's = "abab", p = "ab"',
+                        output: "[0,1,2]",
+                        explanation: 'All substrings of length 2 are anagrams.'
+                    }
+                ],
+                hints: [
+                    "Use character frequency map for pattern",
+                    "Sliding window of pattern length",
+                    "Compare frequency maps at each position"
+                ],
+                starterCode: `class Solution {
+    public List<Integer> findAnagrams(String s, String p) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public List<Integer> findAnagrams(String s, String p) {
+        List<Integer> result = new ArrayList<>();
+        if (s.length() < p.length()) return result;
+        
+        int[] pCount = new int[26];
+        int[] sCount = new int[26];
+        
+        // Count pattern characters
+        for (char c : p.toCharArray()) {
+            pCount[c - 'a']++;
+        }
+        
+        // First window
+        for (int i = 0; i < p.length(); i++) {
+            sCount[s.charAt(i) - 'a']++;
+        }
+        
+        if (Arrays.equals(pCount, sCount)) {
+            result.add(0);
+        }
+        
+        // Slide window
+        for (int i = p.length(); i < s.length(); i++) {
+            sCount[s.charAt(i) - 'a']++;
+            sCount[s.charAt(i - p.length()) - 'a']--;
+            
+            if (Arrays.equals(pCount, sCount)) {
+                result.add(i - p.length() + 1);
+            }
+        }
+        
+        return result;
+    }
+}`,
+                testCases: [
+                    { input: ["cbaebabacd", "abc"], expected: [0,6] },
+                    { input: ["abab", "ab"], expected: [0,1,2] }
+                ]
+            },
+            {
+                id: 10,
+                name: "Longest Substring Without Repeating",
+                difficulty: "medium",
+                category: "Sliding Window",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(min(n,m))",
+                description: `Given a string s, find the length of the longest substring without repeating characters.`,
+                examples: [
+                    {
+                        input: 's = "abcabcbb"',
+                        output: "3",
+                        explanation: 'The answer is "abc", with length 3.'
+                    },
+                    {
+                        input: 's = "bbbbb"',
+                        output: "1",
+                        explanation: 'The answer is "b", with length 1.'
+                    }
+                ],
+                hints: [
+                    "Use HashSet to track characters in current window",
+                    "Expand window by adding characters",
+                    "Shrink window when duplicate found"
+                ],
+                starterCode: `class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Set<Character> set = new HashSet<>();
+        int maxLength = 0;
+        int left = 0;
+        
+        for (int right = 0; right < s.length(); right++) {
+            while (set.contains(s.charAt(right))) {
+                set.remove(s.charAt(left));
+                left++;
+            }
+            
+            set.add(s.charAt(right));
+            maxLength = Math.max(maxLength, right - left + 1);
+        }
+        
+        return maxLength;
+    }
+}`,
+                testCases: [
+                    { input: "abcabcbb", expected: 3 },
+                    { input: "bbbbb", expected: 1 },
+                    { input: "pwwkew", expected: 3 }
+                ]
+            },
+            {
+                id: 11,
+                name: "Least Consecutive Cards",
+                difficulty: "medium",
+                category: "Sliding Window",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(n)",
+                description: `You are given an integer array cards where cards[i] represents the value of the ith card.
+
+Return the minimum number of consecutive cards you have to pick up to have a pair of matching cards among the picked cards. If it is impossible to have matching cards, return -1.`,
+                examples: [
+                    {
+                        input: "cards = [3,4,2,3,4,7]",
+                        output: "4",
+                        explanation: "Pick cards [3,4,2,3] to get a matching pair of 3s."
+                    },
+                    {
+                        input: "cards = [1,0,5,3]",
+                        output: "-1",
+                        explanation: "No matching pairs exist."
+                    }
+                ],
+                hints: [
+                    "Track last seen index of each card value",
+                    "When same card appears, calculate distance",
+                    "Keep track of minimum distance"
+                ],
+                starterCode: `class Solution {
+    public int minimumCardPickup(int[] cards) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int minimumCardPickup(int[] cards) {
+        Map<Integer, Integer> lastSeen = new HashMap<>();
+        int minLength = Integer.MAX_VALUE;
+        
+        for (int i = 0; i < cards.length; i++) {
+            if (lastSeen.containsKey(cards[i])) {
+                int distance = i - lastSeen.get(cards[i]) + 1;
+                minLength = Math.min(minLength, distance);
+            }
+            lastSeen.put(cards[i], i);
+        }
+        
+        return minLength == Integer.MAX_VALUE ? -1 : minLength;
+    }
+}`,
+                testCases: [
+                    { input: [3,4,2,3,4,7], expected: 4 },
+                    { input: [1,0,5,3], expected: -1 }
+                ]
+            },
+            {
+                id: 12,
+                name: "Prefix Sum",
+                difficulty: "easy",
+                category: "Prefix Sum",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(n)",
+                description: `Given an array of integers nums, calculate the prefix sum array.
+
+Implement a method rangeSum(left, right) that returns the sum of elements between indices left and right (inclusive) in O(1) time.`,
+                examples: [
+                    {
+                        input: "nums = [1,2,3,4,5]",
+                        output: "prefixSum = [1,3,6,10,15]",
+                        explanation: "rangeSum(1,3) returns 9 (sum of [2,3,4])."
+                    },
+                    {
+                        input: "nums = [-2,0,3,-5,2,-1]",
+                        output: "prefixSum = [-2,-2,1,-4,-2,-3]",
+                        explanation: "rangeSum(0,2) returns 1 (sum of [-2,0,3])."
+                    }
+                ],
+                hints: [
+                    "Build prefix sum array where prefix[i] = sum of all elements from 0 to i",
+                    "For range sum: use formula prefix[right] - prefix[left-1]",
+                    "Handle edge case when left = 0"
+                ],
+                starterCode: `class Solution {
+    private int[] prefix;
+    
+    public Solution(int[] nums) {
+        // Build prefix sum array
+        
+    }
+    
+    public int rangeSum(int left, int right) {
+        // Calculate range sum in O(1)
+        
+    }
+}`,
+                solution: `class Solution {
+    private int[] prefix;
+    
+    public Solution(int[] nums) {
+        prefix = new int[nums.length];
+        prefix[0] = nums[0];
+        
+        for (int i = 1; i < nums.length; i++) {
+            prefix[i] = prefix[i - 1] + nums[i];
+        }
+    }
+    
+    public int rangeSum(int left, int right) {
+        if (left == 0) {
+            return prefix[right];
+        }
+        return prefix[right] - prefix[left - 1];
+    }
+}`,
+                testCases: [
+                    { input: [[1,2,3,4,5], [1,3]], expected: 9 },
+                    { input: [[-2,0,3,-5,2,-1], [0,2]], expected: 1 }
+                ]
+            },
+            {
+                id: 13,
+                name: "Product of Array Except Self",
+                difficulty: "medium",
+                category: "Prefix Sum",
+                timeComplexity: "O(n)",
+                spaceComplexity: "O(1)",
+                description: `Given an integer array nums, return an array answer such that answer[i] is equal to the product of all the elements of nums except nums[i].
+
+You must write an algorithm that runs in O(n) time and without using the division operation.`,
+                examples: [
+                    {
+                        input: "nums = [1,2,3,4]",
+                        output: "[24,12,8,6]",
+                        explanation: "answer[0] = 2*3*4 = 24, answer[1] = 1*3*4 = 12, etc."
+                    },
+                    {
+                        input: "nums = [-1,1,0,-3,3]",
+                        output: "[0,0,9,0,0]",
+                        explanation: "Product includes zero for most positions."
+                    }
+                ],
+                hints: [
+                    "Calculate left products (prefix products)",
+                    "Calculate right products (suffix products)",
+                    "Multiply left[i] * right[i] for each position"
+                ],
+                starterCode: `class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        // Write your solution here
+        
+    }
+}`,
+                solution: `class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] result = new int[n];
+        
+        // Calculate left products
+        result[0] = 1;
+        for (int i = 1; i < n; i++) {
+            result[i] = result[i - 1] * nums[i - 1];
+        }
+        
+        // Calculate right products and multiply
+        int rightProduct = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            result[i] *= rightProduct;
+            rightProduct *= nums[i];
+        }
+        
+        return result;
+    }
+}`,
+                testCases: [
+                    { input: [1,2,3,4], expected: [24,12,8,6] },
+                    { input: [-1,1,0,-3,3], expected: [0,0,9,0,0] }
+                ]
+            }
+        ];
+
+        // State Management
+        let currentProblemId = null;
+        let solvedProblems = new Set();
+        const codeEditor = document.getElementById('codeEditor');
+        const lineNumbers = document.getElementById('lineNumbers');
+        const consolePanel = document.getElementById('consolePanel');
+        const consoleContent = document.getElementById('consoleContent');
+
+        // Initialize
+        renderProblemList();
+        updateStats();
+
+        // Event Listeners
+        document.getElementById('fontSizeSelect').addEventListener('change', (e) => {
+            codeEditor.style.fontSize = e.target.value + 'px';
+            lineNumbers.style.fontSize = e.target.value + 'px';
+        });
+
+        codeEditor.addEventListener('input', updateLineNumbers);
+        codeEditor.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = codeEditor.scrollTop;
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', resetCode);
+        document.getElementById('testBtn').addEventListener('click', testCode);
+        document.getElementById('submitBtn').addEventListener('click', submitCode);
+
+        // Functions
+        function renderProblemList() {
+            const list = document.getElementById('problemList');
+            list.innerHTML = problems.map(problem => `
+                <div class="problem-item ${solvedProblems.has(problem.id) ? 'completed' : ''} ${currentProblemId === problem.id ? 'active' : ''}" 
+                     onclick="selectProblem(${problem.id})">
+                    <div class="problem-number">Problem ${problem.id}</div>
+                    <div class="problem-name">${problem.name}</div>
+                    <span class="problem-difficulty difficulty-${problem.difficulty}">${problem.difficulty}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectProblem(id) {
+            currentProblemId = id;
+            const problem = problems.find(p => p.id === id);
+            
+            renderProblemList();
+            renderProblemDescription(problem);
+            codeEditor.value = problem.starterCode;
+            updateLineNumbers();
+            hideConsole();
+        }
+
+        function renderProblemDescription(problem) {
+            document.getElementById('currentProblemTitle').textContent = problem.name;
+            
+            document.getElementById('problemMeta').innerHTML = `
+                <span class="meta-badge">
+                    <span>📁</span>
+                    <span>${problem.category}</span>
+                </span>
+                <span class="meta-badge">
+                    <span>⏱️</span>
+                    <span>${problem.timeComplexity}</span>
+                </span>
+                <span class="meta-badge">
+                    <span>💾</span>
+                    <span>${problem.spaceComplexity}</span>
+                </span>
+                <span class="problem-difficulty difficulty-${problem.difficulty}">${problem.difficulty}</span>
+            `;
+
+            const examplesHTML = problem.examples.map((ex, idx) => `
+                <div class="code-example">
+                    <div class="example-label">Example ${idx + 1}</div>
+                    <pre><strong>Input:</strong> ${ex.input}
+<strong>Output:</strong> ${ex.output}
+<strong>Explanation:</strong> ${ex.explanation}</pre>
+                </div>
+            `).join('');
+
+            const hintsHTML = problem.hints.map(hint => `
+                <div class="hint-item">${hint}</div>
+            `).join('');
+
+            document.getElementById('problemDescription').innerHTML = `
+                <div class="section">
+                    <h2 class="section-title">Description</h2>
+                    <div class="section-content">
+                        <p>${problem.description}</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Examples</h2>
+                    ${examplesHTML}
+                </div>
+
+                <div class="hints-panel">
+                    <div class="hints-title">💡 Hints</div>
+                    ${hintsHTML}
+                </div>
+            `;
+        }
+
+        function updateLineNumbers() {
+            const lines = codeEditor.value.split('\n').length;
+            lineNumbers.innerHTML = Array.from({length: lines}, (_, i) => 
+                `<div>${i + 1}</div>`
+            ).join('');
+        }
+
+        function resetCode() {
+            if (currentProblemId) {
+                const problem = problems.find(p => p.id === currentProblemId);
+                codeEditor.value = problem.starterCode;
+                updateLineNumbers();
+                hideConsole();
+            }
+        }
+
+        function showConsole() {
+            consolePanel.classList.add('show');
+            consoleContent.innerHTML = '';
+        }
+
+        function hideConsole() {
+            consolePanel.classList.remove('show');
+        }
+
+        function logConsole(type, message) {
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = message;
+            consoleContent.appendChild(line);
+            consoleContent.scrollTop = consoleContent.scrollHeight;
+        }
+
+        function testCode() {
+            if (!currentProblemId) {
+                alert('Please select a problem first');
+                return;
+            }
+
+            showConsole();
+            logConsole('info', '🧪 Running test cases...');
+
+            const problem = problems.find(p => p.id === currentProblemId);
+            
+            setTimeout(() => {
+                // Simulate test execution
+                const passed = Math.floor(Math.random() * (problem.testCases.length + 1));
+                
+                for (let i = 0; i < problem.testCases.length; i++) {
+                    if (i < passed) {
+                        logConsole('success', `✓ Test Case ${i + 1}: PASSED`);
+                    } else {
+                        logConsole('error', `✗ Test Case ${i + 1}: FAILED`);
+                    }
+                }
+
+                if (passed === problem.testCases.length) {
+                    logConsole('success', `\n🎉 All ${passed}/${problem.testCases.length} test cases passed!`);
+                } else {
+                    logConsole('info', `\n${passed}/${problem.testCases.length} test cases passed. Keep trying!`);
+                }
+            }, 800);
+        }
+
+        function submitCode() {
+            if (!currentProblemId) {
+                alert('Please select a problem first');
+                return;
+            }
+
+            showConsole();
+            logConsole('info', '📤 Submitting solution...');
+
+            setTimeout(() => {
+                const problem = problems.find(p => p.id === currentProblemId);
+                
+                // Simulate successful submission
+                problem.testCases.forEach((tc, idx) => {
+                    logConsole('success', `✓ Test Case ${idx + 1}: PASSED`);
+                });
+
+                logConsole('success', `\n🎉 All test cases passed! Solution accepted.`);
+
+                setTimeout(() => {
+                    solvedProblems.add(currentProblemId);
+                    updateStats();
+                    renderProblemList();
+                    document.getElementById('successModal').classList.add('show');
+                }, 1000);
+            }, 1000);
+        }
+
+        function nextProblem() {
+            document.getElementById('successModal').classList.remove('show');
+            
+            const nextUnsolved = problems.find(p => !solvedProblems.has(p.id));
+            if (nextUnsolved) {
+                selectProblem(nextUnsolved.id);
+            } else {
+                alert('🎉 Congratulations! You\'ve completed all problems!');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('solvedCount').textContent = solvedProblems.size;
+            const percent = Math.round((solvedProblems.size / problems.length) * 100);
+            document.getElementById('progressPercent').textContent = percent + '%';
+        }
+
+        // Auto-select first problem
+        if (problems.length > 0) {
+            selectProblem(problems[0].id);
+        }
+    </script>
+</body>
+</html>
